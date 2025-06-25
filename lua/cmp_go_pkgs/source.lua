@@ -16,7 +16,7 @@ local init_items = function(a)
 	local uri = vim.uri_from_bufnr(bufnr)
 	local arguments = { { uri = uri } }
 
-	client.request("workspace/executeCommand", {
+	client:request("workspace/executeCommand", {
 		command = list_pkgs_command,
 		arguments = arguments,
 	}, function(arg1, arg2, _)
