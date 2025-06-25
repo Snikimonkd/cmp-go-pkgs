@@ -12,6 +12,9 @@ end
 
 local init_items = function(a)
 	local client = vim.lsp.get_client_by_id(a.data.client_id)
+	if not client then
+		return
+	end
 	local bufnr = vim.api.nvim_get_current_buf()
 	local uri = vim.uri_from_bufnr(bufnr)
 	local arguments = { { uri = uri } }
