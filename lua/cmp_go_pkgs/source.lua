@@ -15,14 +15,17 @@ local init_items = function(a)
 	if not client then
 		return
 	end
-	local bufnr = vim.api.nvim_get_current_buf()
-	local uri = vim.uri_from_bufnr(bufnr)
-	local arguments = { { uri = uri } }
 
-	client:request("workspace/executeCommand", {
+	local bufnr = vim.api.nvim_get_current_buf()
+	local context = { { bufnr = bufnr } }
+
+	---@type lsp.Command
+	local command = {
 		command = list_pkgs_command,
-		arguments = arguments,
-	}, function(arg1, arg2, _)
+		arguments = { { uri = vim.uri_from_bufnr(bufnr) } },
+	}
+
+	client:exec_cmd(command, context, function(arg1, arg2, _)
 		if arg2 == nil and arg1 ~= nil then
 			vim.print("LSP error", arg1)
 			return
@@ -44,12 +47,17 @@ local init_items = function(a)
 		end
 
 		items[bufnr] = tmp
-	end, bufnr)
+	end)
 end
 
 vim.api.nvim_create_autocmd({ "LspAttach" }, {
 	pattern = { "*.go" },
-	callback = init_items,
+	callback = function(args)
+		local client = vim.lsp.get_client_by_id(args.data.client_id)
+		if client and client.name == "gopls" then
+			init_items(args)
+		end
+	end,
 })
 
 source._check_if_inside_imports = function()
